@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Maktab Aluno | Portal Oficial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; color: #1e293b; user-select: none; -webkit-tap-highlight-color: transparent; padding-bottom: 90px; }
+        button, .btn-primary, .quick-btn, .nav-item, .card, .btn-live-class, .exam-option { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+        .app-container { max-width: 1024px; margin: 0 auto; background: #f8fafc; min-height: 100vh; position: relative; }
+        @media (min-width: 768px) { body { background: #e2e8f0; } .app-container { box-shadow: 0 0 50px rgba(0,0,0,0.1); } .glass-nav { max-width: 500px !important; } }
+        .card { background: white; border-radius: 1.25rem; padding: 1.25rem; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid #e2e8f0; transition: all 0.2s; position: relative; overflow: hidden; }
+        .card:active { transform: scale(0.98); } 
+        .btn-primary { background: #0f172a; color: white; padding: 14px; border-radius: 1rem; font-weight: 700; width: 100%; transition: 0.1s; box-shadow: 0 4px 15px rgba(15, 23, 42, 0.3); text-transform: uppercase; letter-spacing: 1px; border: none; }
+        .btn-primary:active { transform: scale(0.95); opacity: 0.9; } 
+        .input-box { width: 100%; padding: 12px 16px; background: #f8fafc; border-radius: 1rem; border: 1px solid #cbd5e1; outline: none; margin-bottom: 0.8rem; font-size: 14px; transition: 0.2s; }
+        .input-box:focus { border-color: #2563eb; background: #fff; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); }
+        .login-curve { position: absolute; top: 0; left: 0; width: 100%; height: 55vh; background: #0f172a; border-bottom-left-radius: 60px; border-bottom-right-radius: 60px; z-index: 0; }
+        .mk-hat { position: absolute; top: -20px; left: -8px; font-size: 38px; color: #ffffff; transform: rotate(-15deg); z-index: 10; }
+        .banner-container { width: 100%; height: 180px; border-radius: 1.5rem; overflow: hidden; position: relative; box-shadow: 0 10px 30px -10px rgba(0,0,0,0.2); margin-bottom: 24px; transition: 0.3s; cursor: pointer; }
+        .banner-img { width: 100%; height: 100%; object-fit: cover; }
+        .btn-live-class { background: linear-gradient(135deg, #2563eb, #1d4ed8); border: none; color: white; border-radius: 1.5rem; padding: 20px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.4); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; transition: transform 0.1s; }
+        .btn-live-class:active { transform: scale(0.97); } 
+        .glass-nav { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: 92%; max-width: 450px; height: 70px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(16px); border-radius: 2rem; border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-around; align-items: center; z-index: 100; box-shadow: 0 15px 40px rgba(0,0,0,0.3); }
+        .nav-item { position: relative; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: rgba(255,255,255,0.4); transition: 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 2; }
+        .nav-item.active { color: #fff; transform: translateY(-12px); }
+        .nav-indicator { position: absolute; bottom: 10px; width: 40px; height: 4px; background: #ef4444; border-radius: 4px; transition: 0.4s ease; box-shadow: 0 0 15px #ef4444; z-index: 1; transform: translateX(0); }
+        .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px; }
+        @media (min-width: 768px) { .quick-grid { grid-template-columns: repeat(6, 1fr); } }
+        .quick-btn { background: white; border-radius: 16px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.02); border: 1px solid #f1f5f9; transition: 0.1s; position: relative; height: 90px; }
+        .quick-btn:active { transform: scale(0.92); background: #f1f5f9; } 
+        .quick-icon { width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: white; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .badge-dot { position: absolute; top: 8px; right: 8px; width: 10px; height: 10px; background: #ef4444; border: 2px solid white; border-radius: 50%; box-shadow: 0 2px 5px rgba(239, 68, 68, 0.5); animation: pulseRed 2s infinite; }
+        .nav-badge-dot { position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; background: #ef4444; border-radius: 50%; box-shadow: 0 0 10px #ef4444; }
+        @keyframes pulseRed { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.7; } 100% { transform: scale(1); opacity: 1; } }
+        .screen-page { position: fixed; inset: 0; background: #f8fafc; z-index: 2000; display: flex; flex-direction: column; animation: slideUp 0.3s; max-width: 1024px; margin: 0 auto; }
+        .screen-header { background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); padding: 16px 20px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; z-index: 30; flex-shrink: 0;}
+        .chat-bg { background-color: #efeae2; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 20px 20px; }
+        .chat-bubble { max-width: 80%; padding: 12px 16px; border-radius: 18px; font-size: 14px; margin-bottom: 8px; position: relative; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .chat-own { background: #0f172a; color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+        .chat-other { background: white; color: #1e293b; align-self: flex-start; border: 1px solid #e2e8f0; border-bottom-left-radius: 4px; }
+        .exam-option { border: 2px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 10px; transition: 0.1s; display: flex; align-items: center; gap: 12px; font-weight: 600; background: white; }
+        .exam-option.selected { border-color: #0f172a; background: #0f172a; color: white; }
+        @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect, useRef, createContext, useContext, useMemo } = React;
+        const { createClient } = supabase;
+
+        // --- CONEXÃO SUPABASE ---
+        const SUPABASE_URL = 'https://fjfknnyifevqfyblncui.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_vZAmOhoOD077R8omHdl4AQ_4rgbZgb5'; 
+        const _supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // --- CONTEXTOS DE NOTIFICAÇÃO E TOAST ---
+        const NotificationContext = createContext();
+        const NotificationProvider = ({ children, user }) => {
+            const [notifs, setNotifs] = useState({ exams: 0, grades: 0, chat: 0, manuals: 0, support: 0, finance: 0, total: 0 });
+            
+            const calculateNotifs = (data) => {
+                const lastChat = localStorage.getItem(`last_chat_read_${user.id}`) || 0;
+                const lastSupport = localStorage.getItem(`last_support_read_${user.id}`) || 0;
+                const newChat = data.messages?.filter(m => m.user_id !== user.id && new Date(m.created_at).getTime() > lastChat).length || 0;
+                const newSupport = data.supportMsgs?.filter(m => m.sender !== 'user' && new Date(m.created_at).getTime() > lastSupport).length || 0;
+                const pendingExams = data.evals?.filter(e => !data.submissions?.find(s => s.evaluation_id === e.id)).length || 0;
+                const pendingExercises = data.exercises?.filter(e => e.questions?.length > 0 && !data.submissions?.find(s => s.exercise_id === e.id)).length || 0;
+                
+                setNotifs({ exams: pendingExams + pendingExercises, grades: 0, chat: newChat, manuals: 0, finance: 0, support: newSupport, total: pendingExams+pendingExercises+newChat+newSupport });
+            };
+            
+            const markAsRead = (type) => {
+                const now = Date.now();
+                if(type === 'chat') localStorage.setItem(`last_chat_read_${user.id}`, now);
+                if(type === 'support') localStorage.setItem(`last_support_read_${user.id}`, now);
+                setNotifs(prev => ({...prev, [type]: 0})); 
+            };
+            
+            return <NotificationContext.Provider value={{ notifs, calculateNotifs, markAsRead }}>{children}</NotificationContext.Provider>;
+        };
+        const useNotifs = () => useContext(NotificationContext);
+
+        const ToastContext = createContext();
+        const ToastProvider = ({ children }) => {
+            const [toasts, setToasts] = useState([]);
+            const addToast = (msg, type='success') => { const id = Date.now(); setToasts(p => [...p, { id, msg, type }]); setTimeout(() => setToasts(p => p.filter(t => t.id !== id)), 4000); };
+            return (
+                <ToastContext.Provider value={addToast}>
+                    {children}
+                    <div style={{position:'fixed', top:20, right:20, zIndex:99999, display:'flex', flexDirection:'column', gap:10}}>
+                        {toasts.map(t => (<div key={t.id} className="bg-white border-l-4 p-4 rounded-xl shadow-2xl flex items-center gap-3 animate-[fadeIn_0.3s]" style={{borderLeftColor:t.type==='error'?'#ef4444':'#10b981'}}><span className="font-bold text-sm text-slate-700">{t.msg}</span></div>))}
+                    </div>
+                </ToastContext.Provider>
+            );
+        };
+        const useToast = () => useContext(ToastContext);
+
+        // --- BOTÃO SUPORTE FLUTUANTE EXPANSÍVEL (IGUAL AO PROFESSOR) ---
+        const FloatingSupport = ({ setView, view }) => {
+            const [open, setOpen] = useState(false);
+            const isFullscreen = (view === 'forum' || view === 'suporte' || view === 'chat');
+            const bottomPosition = isFullscreen ? 'bottom-6' : 'bottom-28 md:bottom-6';
+
+            return (
+                <div className={`fixed right-6 z-[9000] flex flex-col items-end gap-3 transition-all duration-300 ${bottomPosition}`}>
+                    {open && (
+                        <div className="flex flex-col gap-3 mb-2 animate-[slideUp_0.2s]">
+                            <button onClick={() => { setView('suporte'); setOpen(false); }} className="w-12 h-12 bg-blue-600 text-white rounded-full shadow-xl flex items-center justify-center hover:bg-blue-700 transition transform hover:scale-110" title="Suporte do App"><i className="fas fa-headset text-xl"></i></button>
+                            <button onClick={() => { window.open('https://wa.me/258843784389'); setOpen(false); }} className="w-12 h-12 bg-green-500 text-white rounded-full shadow-xl flex items-center justify-center hover:bg-green-600 transition transform hover:scale-110" title="Suporte no WhatsApp"><i className="fab fa-whatsapp text-2xl"></i></button>
+                        </div>
+                    )}
+                    <button onClick={() => setOpen(!open)} className={`w-14 h-14 rounded-full shadow-2xl flex items-center justify-center transition-transform duration-300 ${open ? 'bg-red-500 rotate-45' : 'bg-[#0f172a] text-white'}`}><i className={`fas ${open ? 'fa-plus' : 'fa-life-ring'} text-2xl text-white`}></i></button>
+                </div>
+            );
+        };
+
+        // --- ENGINE DE PROVAS E EXERCÍCIOS (DETECTOR FRAUDE E V/F) ---
+        const TaskEngine = ({ task, type, user, onFinish }) => {
+            const [qIdx, setQIdx] = useState(0);
+            const [answers, setAnswers] = useState({});
+            const [timeLeft, setTimeLeft] = useState(null);
+            const [submitting, setSubmitting] = useState(false);
+            const [fraudEvents, setFraudEvents] = useState([]);
+            const notify = useToast();
+
+            useEffect(() => {
+                const storageKey = `task_${type}_${task.id}_start_${user.id}`;
+                const savedStart = localStorage.getItem(storageKey);
+                const durationSec = (task.duration_minutes || 60) * 60;
+                let startTime;
+                if (savedStart) { startTime = parseInt(savedStart); } 
+                else { startTime = Date.now(); localStorage.setItem(storageKey, startTime); }
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                const remaining = durationSec - elapsed;
+                if (remaining <= 0) { submitTask("TIMEOUT"); } else { setTimeLeft(remaining); }
+
+                // DETECTOR DE FRAUDE (CORTINA, MINIMIZAR OU MUDAR DE ABA)
+                if(task.settings?.anti_fraud) {
+                    const handleVisibility = () => {
+                        if(document.hidden) {
+                            setFraudEvents(prev => [...prev, { time: new Date().toISOString(), type: 'Saiu da aba ou puxou notificações' }]);
+                            notify("Atenção! Você saiu da tela da prova. O professor será notificado.", "error");
+                        }
+                    };
+                    document.addEventListener("visibilitychange", handleVisibility);
+                    return () => document.removeEventListener("visibilitychange", handleVisibility);
+                }
+            }, []);
+
+            useEffect(() => {
+                if (timeLeft === null) return;
+                const t = setInterval(() => setTimeLeft(p => { 
+                    if (p <= 1) { clearInterval(t); submitTask("TIMEOUT"); return 0; } 
+                    return p - 1; 
+                }), 1000);
+                return () => clearInterval(t);
+            }, [timeLeft]);
+
+            const questions = useMemo(() => {
+                if (Array.isArray(task.questions)) return task.questions;
+                try { return JSON.parse(task.questions); } catch(e) { return []; }
+            }, [task.questions]);
+
+            const submitTask = async (statusOverride = "PENDENTE") => {
+                if(submitting) return; setSubmitting(true);
+                const table = type === 'exam' ? 'test_results' : 'exercise_submissions';
+                const payload = type === 'exam' 
+                    ? { evaluation_id: task.id, student_id: user.id, answers: answers, status: statusOverride, fraud_events: fraudEvents } 
+                    : { exercise_id: task.id, student_id: user.id, answers: answers, status: statusOverride, fraud_events: fraudEvents };
+                
+                const { error } = await _supabase.from(table).insert([payload]);
+                localStorage.removeItem(`task_${type}_${task.id}_start_${user.id}`);
+                
+                if(error) { notify("Erro ao enviar.", "error"); setSubmitting(false); } 
+                else { notify("Enviado com sucesso!"); onFinish(); }
+            };
+
+            if(!questions || questions.length === 0) return <div className="p-10 text-center"><button onClick={onFinish} className="mt-4 text-red-500">Voltar</button></div>;
+            if(timeLeft === null) return <div className="p-10 text-center">Carregando...</div>;
+
+            const q = questions[qIdx];
+            
+            // CORREÇÃO: FORÇA OPÇÕES SE FOR VERDADEIRO/FALSO (Mesmo se o professor esquecer de colocar no banco)
+            const opts = q.opts || q.options || (q.type === 'tf' ? ['Verdadeiro', 'Falso'] : []);
+
+            return (
+                <div className="fixed inset-0 bg-slate-50 z-[3000] flex flex-col app-container">
+                    <div className="bg-slate-900 text-white p-4 flex justify-between items-center shadow-lg">
+                        <div><h2 className="font-bold text-sm truncate w-40">{task.title}</h2><p className="text-[10px] text-slate-400">Questão {qIdx+1} de {questions.length}</p></div>
+                        <div className="bg-white text-black px-3 py-1 rounded font-mono font-bold">{Math.floor(timeLeft/60)}:{(timeLeft%60).toString().padStart(2,'0')}</div>
+                    </div>
+                    <div className="flex-1 p-6 overflow-y-auto pb-24">
+                        <div className="card shadow-lg">
+                            <p className="text-xl font-bold text-slate-800 mb-6">{q.text} <span className="text-xs text-slate-400">({q.points||1} pts)</span></p>
+                            {q.type === 'multi' || q.type === 'tf' ? opts.map((opt, i) => (
+                                <div key={i} onClick={() => setAnswers({...answers, [q.id]: i})} className={`exam-option ${answers[q.id] === i ? 'selected' : 'hover:bg-slate-100'}`}>
+                                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${answers[q.id]===i ? 'border-white bg-white text-black' : 'border-slate-300'}`}>{answers[q.id]===i && '✓'}</div>
+                                    <span className="text-sm">{opt}</span>
+                                </div>
+                            )) : null}
+                            {(q.type === 'open') && <textarea className="input-box h-48 text-lg" placeholder="Sua resposta..." value={answers[q.id]||''} onChange={e=>setAnswers({...answers, [q.id]:e.target.value})}></textarea>}
+                        </div>
+                    </div>
+                    <div className="absolute bottom-0 w-full p-4 bg-white border-t flex gap-3 z-50 shadow-[0_-10px_20px_rgba(0,0,0,0.05)]">
+                        <button disabled={qIdx===0} onClick={()=>setQIdx(qIdx-1)} className="flex-1 py-3 bg-slate-100 rounded-xl font-bold disabled:opacity-50 active:scale-95 transition-transform">Anterior</button>
+                        {qIdx < questions.length-1 ? 
+                            <button onClick={()=>setQIdx(qIdx+1)} className="flex-[2] btn-primary">Próxima</button> : 
+                            <button onClick={()=>submitTask()} className="flex-[2] btn-primary bg-red-600 shadow-red-500/50">{submitting?'Enviando...':'FINALIZAR'}</button>
+                        }
+                    </div>
+                </div>
+            );
+        };
+
+        // --- AUTH (ENVIA DADOS COMPLETOS PARA O ADMIN) E MOSTRA PAGAMENTO/COMPROVANTE ---
+        function Auth() {
+            const [isReg, setIsReg] = useState(false);
+            const [step, setStep] = useState(1);
+            const [loading, setLoading] = useState(false);
+            const [form, setForm] = useState({email:'', password:'', name:'', phone:'', age:'', sex:'', plan: '', promo_code: ''});
+            const [paymentConfig, setPaymentConfig] = useState(null);
+            const notify = useToast();
+
+            useEffect(() => {
+                const fetchConfig = async () => {
+                    const { data } = await _supabase.from('app_config').select('*').limit(1).single();
+                    if(data) setPaymentConfig(data);
+                };
+                if(isReg && step === 3) fetchConfig();
+            }, [isReg, step]);
+
+            const submitAuth = async (e) => {
+                if(e) e.preventDefault(); setLoading(true);
+                try {
+                    if (isReg) {
+                        const { data, error } = await _supabase.auth.signUp({ 
+                            email: form.email, password: form.password,
+                            options: { data: { full_name: form.name, role: 'aluno', phone: form.phone, age: form.age, sex: form.sex, plan: form.plan, promo_code: form.promo_code } }
+                        });
+                        if(error) throw error;
+                        notify("Solicitação enviada!", "success"); setTimeout(() => window.location.reload(), 2000);
+                    } else {
+                        const { error } = await _supabase.auth.signInWithPassword({ email: form.email, password: form.password });
+                        if(error) throw error;
+                        setTimeout(() => window.location.reload(), 1000);
+                    }
+                } catch (e) { notify("Credenciais incorretas ou erro de rede.", 'error'); } finally { setLoading(false); }
+            };
+
+            return (
+                <div className="min-h-screen flex items-center justify-center p-6 bg-slate-100 overflow-hidden relative">
+                    <div className="login-curve"></div>
+                    <div className="relative z-10 w-full max-w-sm fade-in">
+                        <div className="text-center mb-8">
+                            <h1 className="text-4xl font-black text-white italic tracking-tighter" style={{fontFamily:'Playfair Display'}}><span className="relative">M<i className="fas fa-graduation-cap mk-hat text-white"></i></span>aktab <span className="text-red-500">Online</span></h1>
+                            <p className="text-[10px] font-bold text-slate-300 uppercase mt-2 tracking-widest">Onde o conhecimento aproxima do Criador</p>
+                        </div>
+                        <div className="card">
+                            <h2 className="text-lg font-extrabold text-center mb-6 text-slate-800 uppercase">{isReg ? 'Nova Matrícula' : 'Login Aluno'}</h2>
+                            {!isReg ? (
+                                <form onSubmit={submitAuth} className="space-y-4">
+                                    <input className="input-box" type="email" placeholder="Seu Email" onChange={e=>setForm({...form, email:e.target.value})} />
+                                    <input className="input-box" type="password" placeholder="Sua Senha" onChange={e=>setForm({...form, password:e.target.value})} />
+                                    <button className="btn-primary mt-2">{loading ? '...' : 'Entrar'}</button>
+                                    <button type="button" onClick={()=>setIsReg(true)} className="w-full text-center text-xs text-slate-400 mt-4 hover:text-slate-800 underline">Fazer Matrícula</button>
+                                </form>
+                            ) : (
+                                <div>
+                                    {step===1 && (<div className="space-y-3"><input className="input-box" placeholder="Nome Completo" onChange={e=>setForm({...form, name:e.target.value})} /><div className="grid grid-cols-2 gap-2"><input className="input-box" placeholder="Idade" type="number" onChange={e=>setForm({...form, age:e.target.value})} /><select className="input-box" onChange={e=>setForm({...form, sex:e.target.value})}><option value="">Sexo</option><option value="M">M</option><option value="F">F</option></select></div><input className="input-box" placeholder="WhatsApp (Telefone)" onChange={e=>setForm({...form, phone:e.target.value})} /><input className="input-box" placeholder="Código Promocional" onChange={e=>setForm({...form, promo_code:e.target.value})} /><button onClick={()=>setStep(2)} className="btn-primary mt-2">Continuar</button><div onClick={()=>setIsReg(false)} className="text-center text-xs text-slate-400 mt-2 cursor-pointer">Voltar ao Login</div></div>)}
+                                    
+                                    {step===2 && (<div className="space-y-3"><h3 className="font-bold text-sm text-center">Planos</h3><div onClick={()=>setForm({...form, plan:'coletiva'})} className={`p-4 border-2 rounded-xl cursor-pointer active:scale-95 transition-transform ${form.plan==='coletiva'?'border-blue-600 bg-blue-50':'border-slate-200'}`}><h4 className="font-bold">Coletiva (600 MT)</h4></div><div onClick={()=>setForm({...form, plan:'personalizada'})} className={`p-4 border-2 rounded-xl cursor-pointer active:scale-95 transition-transform ${form.plan==='personalizada'?'border-blue-600 bg-blue-50':'border-slate-200'}`}><h4 className="font-bold">Personalizada (1200 MT)</h4></div><div className="bg-yellow-50 p-3 rounded-lg border border-yellow-200 text-center"><p className="text-xs font-bold text-yellow-800">Matrícula (Única)</p><p className="text-lg font-black text-yellow-900">100 MT <span className="text-[10px] font-normal">(Obrigatório)</span></p></div><div className="flex gap-2"><button onClick={()=>setStep(1)} className="w-1/3 py-3 border rounded-xl font-bold text-xs active:scale-95 transition-transform">Voltar</button><button disabled={!form.plan} onClick={()=>setStep(3)} className="flex-1 btn-primary disabled:opacity-50">Pagamento</button></div></div>)}
+                                    
+                                    {step===3 && (
+                                        <div className="space-y-4">
+                                            <div className="bg-slate-50 p-4 rounded-xl text-xs space-y-3 border">
+                                                <p className="text-center font-bold text-slate-500 mb-2">Dados para Pagamento</p>
+                                                {paymentConfig ? (
+                                                    <>
+                                                        <p><strong>M-Pesa:</strong> {paymentConfig.mpesa_num} ({paymentConfig.mpesa_name})</p>
+                                                        <p><strong>E-Mola:</strong> {paymentConfig.emola_num} ({paymentConfig.emola_name})</p>
+                                                    </>
+                                                ) : <p className="text-center">Carregando dados...</p>}
+                                            </div>
+                                            <input className="input-box" type="email" placeholder="Email Login" onChange={e=>setForm({...form, email:e.target.value})} />
+                                            <input className="input-box" type="password" placeholder="Senha" onChange={e=>setForm({...form, password:e.target.value})} />
+                                            
+                                            <label className="block text-xs font-bold text-slate-400 ml-1">Comprovante de Pagamento</label>
+                                            <input type="file" accept="image/*,application/pdf" className="w-full text-xs p-2 border rounded-lg bg-white" />
+                                            
+                                            <button onClick={submitAuth} className="btn-primary bg-green-600 shadow-green-600/50">{loading?'...':'FINALIZAR CADASTRO'}</button>
+                                            
+                                            <div className="flex gap-2">
+                                                <button type="button" onClick={()=>setStep(2)} className="flex-1 py-3 border rounded-xl text-xs font-bold text-slate-500">Voltar</button>
+                                                <button type="button" onClick={()=>window.open('https://wa.me/258843784389?text=Preciso%20de%20ajuda%20com%20o%20pagamento')} className="flex-1 py-3 bg-green-50 text-green-600 border border-green-200 rounded-xl text-xs font-bold flex items-center justify-center gap-1"><i className="fab fa-whatsapp"></i> Ajuda</button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // --- DASHBOARD ALUNO ---
+        function Dashboard({ user, onLogout }) {
+            const [view, setView] = useState('home');
+            const [activeTab, setActiveTab] = useState('home');
+            const { notifs, calculateNotifs, markAsRead } = useNotifs();
+            const [selClass, setSelClass] = useState(null);
+            const [data, setData] = useState({ evals:[], grades:[], announcements:[], files:[], exercises:[], events:[], messages:[], supportMsgs: [], classmates: [], submissions: [], payments: [], profile: {}, config: {} });
+            const [activeTask, setActiveTask] = useState(null);
+            const [banner, setBanner] = useState(null);
+
+            // SISTEMA DE BLOQUEIO
+            const [isBlocked, setIsBlocked] = useState(false);
+            const [blockMsg, setBlockMsg] = useState('');
+
+            useEffect(() => {
+                if (!user) return;
+                _supabase.from('profiles').select('is_blocked, block_msg').eq('id', user.id).single()
+                    .then(({data}) => { if(data) { setIsBlocked(data.is_blocked); setBlockMsg(data.block_msg); }});
+
+                const channel = _supabase.channel('bloqueios')
+                    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=eq.${user.id}` }, 
+                    (payload) => { setIsBlocked(payload.new.is_blocked); setBlockMsg(payload.new.block_msg); }).subscribe();
+
+                return () => _supabase.removeChannel(channel);
+            }, [user]);
+
+            const loadData = async () => {
+                try {
+                    const { data: b } = await _supabase.from('banners').select('*').limit(1).single();
+                    setBanner(b);
+                    
+                    const { data: profile } = await _supabase.from('profiles').select('*').eq('id', user.id).single();
+                    const { data: config } = await _supabase.from('app_config').select('*').limit(1).single();
+                    
+                    if (profile && profile.class_id) {
+                        const cid = profile.class_id;
+                        const { data: cls } = await _supabase.from('classes').select('*').eq('id', cid).single();
+                        setSelClass(cls);
+                        const [ev, gr, an, fl, ex, evt, ms, testSub, exSub, sup, mates, pay] = await Promise.all([
+                            _supabase.from('evaluations').select('*').eq('class_id', cid).eq('active', true).order('created_at', {ascending:false}),
+                            _supabase.from('grades').select('*').eq('student_id', user.id).order('created_at', {ascending:false}),
+                            _supabase.from('class_announcements').select('*').eq('class_id', cid).order('created_at', {ascending:false}),
+                            _supabase.from('class_files').select('*').eq('class_id', cid).order('created_at', {ascending:false}),
+                            _supabase.from('exercises').select('*').eq('class_id', cid).eq('active', true).order('created_at', {ascending:false}),
+                            _supabase.from('calendar_events').select('*').eq('class_id', cid).order('date', {ascending:true}),
+                            _supabase.from('messages').select('*').eq('chat_id', String(cid)).order('created_at', {ascending:true}),
+                            _supabase.from('test_results').select('*').eq('student_id', user.id),
+                            _supabase.from('exercise_submissions').select('*').eq('student_id', user.id),
+                            _supabase.from('support_messages').select('*').eq('user_id', user.id).order('created_at', {ascending:true}),
+                            _supabase.from('profiles').select('id, full_name, avatar_url, role').eq('class_id', cid).neq('role', 'coordenacao'),
+                            _supabase.from('payments').select('*').eq('user_id', user.id).order('created_at', {ascending:false})
+                        ]);
+                        
+                        const allSubs = [...(testSub.data||[]), ...(exSub.data||[])];
+                        const allData = { evals: ev.data||[], submissions: allSubs, grades: gr.data||[], announcements: an.data||[], files: fl.data||[], exercises: ex.data||[], events: evt.data||[], messages: ms.data||[], supportMsgs: sup.data||[], classmates: mates.data||[], payments: pay.data||[], profile, config: config || {} };
+                        setData(allData); calculateNotifs(allData);
+                    } else {
+                         setData(d => ({...d, profile, config: config || {} }));
+                    }
+                } catch(err) { console.error(err); }
+            };
+
+            useEffect(() => {
+                loadData();
+                if(!selClass) return;
+                
+                const msgChannel = _supabase.channel('public:messages')
+                    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `chat_id=eq.${selClass.id}` }, payload => {
+                        setData(prev => ({...prev, messages: [...prev.messages, payload.new]}));
+                    }).subscribe();
+                    
+                const supChannel = _supabase.channel('public:support')
+                    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'support_messages', filter: `user_id=eq.${user.id}` }, payload => {
+                        setData(prev => ({...prev, supportMsgs: [...prev.supportMsgs, payload.new]}));
+                    }).subscribe();
+
+                return () => { _supabase.removeChannel(msgChannel); _supabase.removeChannel(supChannel); };
+            }, [selClass?.id]);
+
+            // Desliga a notificação ao abrir o Chat ou Suporte
+            useEffect(() => { 
+                if(view === 'chat') { 
+                    localStorage.setItem('last_chat_read_'+user.id, Date.now());
+                    markAsRead('chat');
+                    const el = document.getElementById('chatContainer'); if(el) el.scrollTop = el.scrollHeight; 
+                } 
+                if(view === 'suporte') { 
+                    localStorage.setItem('last_support_read_'+user.id, Date.now());
+                    markAsRead('support');
+                    const el = document.getElementById('supportContainer'); if(el) el.scrollTop = el.scrollHeight; 
+                } 
+            }, [data.messages, data.supportMsgs, view]);
+
+            const handleNav = (v) => { setView(v); setActiveTab(v); if(v === 'chat') markAsRead('chat'); if(v === 'suporte') markAsRead('support'); };
+            const sendMessage = async () => { const el = document.getElementById('chatInput'); if(!el.value) return; await _supabase.from('messages').insert([{chat_id:String(selClass.id), user_id:user.id, user_name:data.profile.full_name, content:el.value, type:'text'}]); el.value=''; };
+            const sendSupportMessage = async () => { const el = document.getElementById('supportInput'); if(!el.value) return; await _supabase.from('support_messages').insert([{user_id:user.id, content:el.value, sender:'user'}]); el.value=''; };
+
+            // TELA DE BLOQUEIO EM TELA CHEIA
+            if (isBlocked) {
+                return (
+                    <div className="fixed inset-0 bg-[#0f172a] z-[99999] flex flex-col items-center justify-center p-6 text-center text-white fade-in">
+                        <i className="fas fa-lock text-7xl text-red-500 mb-6 animate-pulse"></i>
+                        <h1 className="text-3xl font-black mb-2">Acesso Bloqueado</h1>
+                        <p className="text-xs text-slate-400 mb-8 uppercase tracking-widest font-bold">Por determinação da coordenação</p>
+                        <div className="bg-red-900/30 border border-red-500/50 p-6 rounded-2xl max-w-sm w-full shadow-2xl backdrop-blur-md mb-8">
+                            <p className="text-[10px] font-bold text-red-400 uppercase tracking-widest mb-2"><i className="fas fa-info-circle"></i> Motivo:</p>
+                            <p className="text-lg font-medium">{blockMsg || 'Entre em contato com a administração para regularizar a situação.'}</p>
+                        </div>
+                        <div className="flex flex-col gap-4 w-full max-w-xs">
+                            <button onClick={() => window.open('https://wa.me/258843784389')} className="px-8 py-4 bg-green-500 text-white rounded-full font-bold hover:bg-green-600 transition shadow-lg shadow-green-500/30 flex items-center justify-center gap-2"><i className="fab fa-whatsapp text-xl"></i> Falar com a Coordenação</button>
+                            <button onClick={onLogout} className="px-8 py-3 bg-white/10 border border-white/20 text-white rounded-full font-bold hover:bg-white/20 transition active:scale-95">Sair da Conta</button>
+                        </div>
+                    </div>
+                );
+            }
+
+            if(activeTask) return <TaskEngine task={activeTask.data} type={activeTask.type} user={user} onFinish={()=>{setActiveTask(null); loadData(); setView('home');}} />;
+            
+            // TELA AGUARDANDO TURMA
+            if(!selClass) return (
+                <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center app-container">
+                    {banner && <div className="banner-container w-full max-w-md shadow-2xl mb-8"><img src={banner.image_url} className="banner-img" /></div>}
+                    <h1 className="text-3xl font-black italic tracking-tighter mb-8"><span className="text-red-600">"O conhecimento</span> é a única ferramenta que ninguém pode tirar de você."</h1>
+                    <div className="w-20 h-20 bg-yellow-100 rounded-full flex items-center justify-center mb-6 animate-pulse"><i className="fas fa-hourglass-half text-3xl text-yellow-600"></i></div>
+                    <h2 className="font-bold text-xl text-slate-800">Aguardando Aprovação</h2>
+                    <p className="text-sm text-slate-500 mt-2 max-w-xs mx-auto">Sua matrícula está em análise. Aguarde a liberação.</p>
+                    <div className="mt-8 w-full max-w-xs"><button onClick={()=>window.open('https://wa.me/258843784389')} className="btn-primary bg-green-500 shadow-green-200 flex items-center justify-center gap-2 active:scale-95"><i className="fab fa-whatsapp text-xl"></i> Falar com Suporte</button></div>
+                    <button onClick={onLogout} className="mt-12 text-slate-400 text-xs font-bold underline active:scale-95">Sair da conta</button>
+                </div>
+            );
+
+            const isFullscreen = (view === 'chat' || view === 'suporte');
+
+            return (
+                <div className="app-container">
+                    <FloatingSupport setView={setView} view={view} />
+                    
+                    {!isFullscreen && (
+                        <div className="px-6 pt-12 pb-4 flex justify-between items-center bg-white sticky top-0 z-40 border-b border-slate-100/50 backdrop-blur-md bg-white/80">
+                            <div><h1 className="text-2xl font-black text-slate-800 tracking-tight capitalize">{view === 'home' ? 'Portal Aluno' : view}</h1><p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{selClass.name}</p></div>
+                            <div onClick={()=>handleNav('perfil')} className="w-10 h-10 rounded-full bg-slate-200 overflow-hidden border-2 border-white shadow-md cursor-pointer active:scale-90 transition-transform"><img src={data.profile?.avatar_url} className="w-full h-full object-cover" /></div>
+                        </div>
+                    )}
+
+                    <div className={isFullscreen ? 'p-0 h-[100dvh] flex flex-col' : 'p-6 pb-32'}>
+                        {view === 'home' && (
+                            <div className="space-y-6 fade-in">
+                                {banner && <div className="w-full h-40 md:h-64 rounded-2xl overflow-hidden shadow-lg relative bg-black" onClick={() => banner.link_url && window.open(banner.link_url)}><img src={banner.image_url} className="w-full h-full object-cover opacity-90 cursor-pointer" /></div>}
+
+                                <div className="flex flex-col gap-2">
+                                    <div onClick={()=>window.open(selClass.link)} className="btn-live-class cursor-pointer"><div><h3 className="text-xl font-black uppercase italic tracking-wider">Ao Vivo</h3><p className="text-xs opacity-90 font-mono mt-1">{selClass.schedule}</p></div><div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm"><i className="fas fa-video text-2xl"></i></div></div>
+                                    {selClass.whatsapp && <button onClick={()=>window.open(selClass.whatsapp)} className="btn-primary bg-green-500 hover:bg-green-600 shadow-lg shadow-green-500/30 flex items-center justify-center gap-2 py-4 transition"><i className="fab fa-whatsapp text-xl"></i> Grupo do WhatsApp da Turma</button>}
+                                </div>
+                                
+                                <div><h3 className="font-bold text-slate-700 text-sm mb-2 px-1">Menu Rápido</h3>
+                                    <div className="quick-grid">
+                                        {[{id:'avaliacoes', icon:'file-signature', label:'Provas', bg:'bg-indigo-500', notif: data.evals.filter(e => !data.submissions.find(s => s.evaluation_id === e.id)).length},
+                                          {id:'exercicios', icon:'pencil-alt', label:'Exercícios', bg:'bg-pink-500', notif: data.exercises.filter(e => e.questions?.length > 0 && !data.submissions.find(s => s.exercise_id === e.id)).length},
+                                          {id:'notas', icon:'chart-pie', label:'Notas', bg:'bg-emerald-500', notif: notifs.grades},
+                                          {id:'financeiro', icon:'wallet', label:'Mensalidades', bg:'bg-slate-700', notif: notifs.finance},
+                                          {id:'chat', icon:'comments', label:'Chat Turma', bg:'bg-blue-500', notif: notifs.chat},
+                                          {id:'manuais', icon:'book-open', label:'Manuais', bg:'bg-orange-500', notif: notifs.manuals},
+                                          {id:'avisos', icon:'bullhorn', label:'Avisos', bg:'bg-yellow-500', notif: 0},
+                                          {id:'agenda', icon:'calendar-alt', label:'Agenda', bg:'bg-purple-500', notif: 0},
+                                          {id:'colegas', icon:'users', label:'Colegas', bg:'bg-cyan-500', notif: 0}
+                                        ].map(item => (<div key={item.id} onClick={()=>handleNav(item.id)} className="quick-btn"><div className={`quick-icon ${item.bg}`}><i className={`fas fa-${item.icon}`}></i></div><span className="text-[11px] font-bold text-slate-600">{item.label}</span>{item.notif > 0 && <span className="badge-dot"></span>}</div>))}
+                                    </div>
+                                </div>
+                                {data.announcements.length > 0 && (<div className="mt-6"><h3 className="font-bold text-slate-700 text-sm mb-2 px-1">Último Aviso</h3><div className="p-4 bg-white border border-l-4 border-l-yellow-400 rounded-xl shadow-sm"><p className="text-xs text-slate-600 font-medium leading-relaxed">{data.announcements[0].content}</p></div></div>)}
+                            </div>
+                        )}
+
+                        {view === 'avaliacoes' && <ScreenPage title="Provas" onClose={()=>setView('home')}>
+                            <div className="space-y-4">
+                                {data.evals.length===0 && <p className="text-center text-slate-400 mt-10">Nenhuma prova disponível.</p>}
+                                {data.evals.map(e=>{
+                                    const isDone = data.submissions.find(s=>s.evaluation_id===e.id);
+                                    return (
+                                        <div key={e.id} className={`card border-l-4 ${isDone?'border-green-500 opacity-70':'border-indigo-500'}`}>
+                                            <div className="flex justify-between items-start mb-2"><h3 className="font-bold text-lg">{e.title}</h3>{isDone && <span className="text-[10px] bg-green-100 text-green-700 px-2 py-1 rounded font-bold">CONCLUÍDO</span>}</div>
+                                            <p className="text-xs text-slate-500 mb-3">{e.duration_minutes} minutos</p>
+                                            {!isDone ? <button className="btn-primary py-2 text-xs" onClick={()=>setActiveTask({data:e, type:'exam'})}>INICIAR AVALIAÇÃO</button> : <div className="bg-slate-50 p-3 rounded-lg border border-slate-100"><p className="text-xs font-bold text-slate-600">Teste enviado. Aguardando correção e demais colegas.</p></div>}
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                        </ScreenPage>}
+
+                        {view === 'exercicios' && <ScreenPage title="Exercícios" onClose={()=>setView('home')}>
+                            <div className="space-y-4">
+                                {data.exercises.length === 0 && <p className="text-center text-slate-400 mt-10">Nenhum exercício postado.</p>}
+                                {data.exercises.map(ex => {
+                                    const hasQuestions = ex.questions && ex.questions.length > 0;
+                                    const isDone = data.submissions.find(s=>s.exercise_id===ex.id);
+                                    return (
+                                        <div key={ex.id} className={`card border border-pink-100 ${isDone?'opacity-70 bg-slate-50':''}`}>
+                                            <div className="flex justify-between items-start"><h3 className="font-bold text-slate-800">{ex.title}</h3>{isDone && <span className="text-[10px] bg-green-100 text-green-700 px-2 py-1 rounded font-bold">CONCLUÍDO</span>}</div>
+                                            <p className="text-sm text-slate-600 mt-2 mb-4 leading-relaxed">{ex.description || 'Tarefa designada pelo professor.'}</p>
+                                            <div className="flex justify-end gap-2">
+                                                {hasQuestions ? ( !isDone ? <button onClick={()=>setActiveTask({data:ex, type:'exercise'})} className="btn-primary text-xs py-2 px-4 w-auto bg-pink-600 shadow-md">Responder Exercício</button> : <span className="text-[10px] text-green-600 font-bold uppercase py-2">Enviado para correção</span> ) : ( ex.file_url ? <button onClick={()=>window.open(ex.file_url)} className="btn-primary text-xs py-2 px-4 w-auto bg-slate-800">Baixar Anexo</button> : <span className="text-[10px] text-slate-400 font-bold uppercase">Apenas Leitura</span> )}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </ScreenPage>}
+
+                        {view === 'financeiro' && <ScreenPage title="Mensalidades" onClose={()=>setView('home')}>
+                            <div className="card bg-slate-900 text-white mb-4"><p className="text-xs text-slate-400">Plano Atual</p><h2 className="text-2xl font-bold capitalize">{data.profile.plan || 'Indefinido'}</h2><div className="mt-4 pt-4 border-t border-slate-700 flex justify-between"><span className="text-xs">Mensalidade</span><span className="font-bold text-green-400">{data.profile.plan==='coletiva'?'600 MT':data.profile.plan==='personalizada'?'1200 MT':'-'}</span></div></div>
+                            <div className="bg-white border rounded-xl p-4 mb-4"><h3 className="font-bold text-slate-700 mb-2 text-sm">Dados de Pagamento</h3>{data.config ? (<div className="text-xs space-y-2 text-slate-600"><div className="flex justify-between p-2 bg-slate-50 rounded"><span>M-Pesa:</span> <strong>{data.config.mpesa_num} ({data.config.mpesa_name})</strong></div><div className="flex justify-between p-2 bg-slate-50 rounded"><span>E-Mola:</span> <strong>{data.config.emola_num} ({data.config.emola_name})</strong></div></div>) : <p className="text-xs text-slate-400">Carregando dados...</p>}</div>
+                            <h3 className="font-bold text-slate-700 mb-2 mt-6">Histórico de Pagamentos</h3>
+                            {data.payments.length === 0 ? <p className="text-xs text-slate-400">Sem histórico.</p> : data.payments.map(p=>(<div key={p.id} className="p-3 bg-white border rounded-xl mb-2 flex justify-between items-center shadow-sm"><div><p className="font-bold text-sm text-slate-800">{p.month || p.month_reference}</p><p className="text-[10px] text-slate-400">{new Date(p.created_at).toLocaleDateString()}</p></div><span className="text-xs font-bold px-2 py-1 bg-green-100 text-green-700 rounded">Pago</span></div>))}
+                        </ScreenPage>}
+
+                        {/* O NOVO CHAT DA TURMA E SUPORTE */}
+                        {(view === 'chat' || view === 'suporte') && (
+                            <div className="fixed inset-0 bg-white z-[5000] flex flex-col fade-in">
+                                <div className="bg-[#0f172a] text-white px-4 pt-12 pb-4 flex items-center justify-between shadow-lg z-50">
+                                    <div className="flex items-center gap-4">
+                                        <button onClick={()=>setView('home')} className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center"><i className="fas fa-arrow-left text-xl"></i></button>
+                                        <div><h2 className="font-bold text-lg leading-none">{view==='suporte'?'Suporte Interno':'Fórum da Turma'}</h2></div>
+                                    </div>
+                                    <button onClick={()=>setView('home')} className="text-xs font-bold bg-white/10 px-3 py-1.5 rounded-full hover:bg-white/20 transition">VOLTAR</button>
+                                </div>
+                                <div id={view==='suporte'?'supportContainer':'chatContainer'} className="flex-1 p-4 overflow-y-auto chat-bg pb-24 space-y-3">
+                                    {(view==='suporte'?data.supportMsgs:data.messages).length === 0 && <p className="text-center text-slate-400 mt-10 text-xs">Sem mensagens.</p>}
+                                    {(view==='suporte'?data.supportMsgs:data.messages).map(m=>{
+                                        const isNew = (Date.now() - new Date(m.created_at).getTime()) < 300000;
+                                        return (
+                                            <div key={m.id} className={`chat-bubble flex flex-col ${m.sender==='user' || m.user_id===user.id ?'chat-own shadow-md':'chat-other shadow-sm'} ${isNew && m.user_id!==user.id ? 'border-2 border-indigo-400 shadow-md' : ''}`}>
+                                                {m.user_id!==user.id && m.sender!=='user' && <div className="flex justify-between items-center mb-1"><span className={`text-[10px] font-black uppercase tracking-wider ${view==='suporte'?'text-blue-600':'text-orange-600'}`}>{view==='suporte'?'Coordenação':m.user_name}</span></div>}
+                                                <span className="leading-relaxed">{m.content}</span>
+                                                <span className="text-[8px] opacity-50 text-right mt-1 font-mono">{new Date(m.created_at).getHours()}:{String(new Date(m.created_at).getMinutes()).padStart(2,'0')}</span>
+                                            </div>
+                                        )
+                                    })}
+                                </div>
+                                <div className="absolute bottom-0 w-full p-3 bg-white border-t flex items-center gap-2 pb-8 md:pb-4 shadow-[0_-10px_30px_rgba(0,0,0,0.05)]">
+                                    <input id={view==='suporte'?'supportInput':'chatInput'} className="flex-1 bg-slate-100 border-none rounded-full px-5 py-4 text-sm outline-none shadow-inner" placeholder="Escreva a sua mensagem..." onKeyDown={e=>{if(e.key==='Enter') view==='suporte'?sendSupportMessage():sendMessage()}} />
+                                    <button onClick={view==='suporte'?sendSupportMessage:sendMessage} className={`w-12 h-12 text-white rounded-full shadow-lg flex items-center justify-center active:scale-90 transition transform ${view==='suporte'?'bg-red-600':'bg-blue-600'}`}><i className="fas fa-paper-plane text-lg"></i></button>
+                                </div>
+                            </div>
+                        )}
+
+                        {view === 'notas' && (
+                            <ScreenPage title="Minhas Notas" onClose={()=>setView('home')}>
+                                {data.grades.length === 0 ? <div className="text-center py-10"><i className="fas fa-clipboard-list text-4xl text-slate-300 mb-3"></i><p className="text-slate-500">O professor ainda não lançou nenhuma nota.</p></div> : 
+                                <table className="w-full text-sm text-left bg-white rounded-xl overflow-hidden shadow-sm">
+                                    <thead className="bg-slate-900 text-white text-xs">
+                                        <tr><th className="p-4">Atividade / Disciplina</th><th className="p-4 text-center">Nota</th></tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-100">
+                                        {data.grades.map(g=>(
+                                            <tr key={g.id} className="hover:bg-slate-50">
+                                                <td className="p-4"><p className="font-bold text-slate-800">{g.label}</p><p className="text-[10px] text-slate-400 mt-1">{new Date(g.created_at).toLocaleDateString()}</p></td>
+                                                <td className="p-4 text-center"><span className="font-black text-blue-600 text-lg bg-blue-50 px-3 py-1 rounded-lg border border-blue-100">{g.grade}</span></td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>}
+                            </ScreenPage>
+                        )}
+                        {view === 'manuais' && <ScreenPage title="Manuais" onClose={()=>setView('home')}>{data.files.map(f=>(<div key={f.id} className="card p-4 flex justify-between items-center mb-2 border-l-4 border-orange-400"><span className="font-bold text-sm truncate w-2/3">{f.title}</span><button className="text-xs bg-slate-100 px-4 py-2 rounded-lg font-bold" onClick={()=>window.open(f.type==='link'?f.link_url:f.file_data)}>Abrir</button></div>))}</ScreenPage>}
+                        {view === 'avisos' && <ScreenPage title="Avisos da Direção" onClose={()=>setView('home')}>{data.announcements.map(a=>(<div key={a.id} className="card bg-yellow-50 border-yellow-200 mb-3"><div className="flex items-center gap-2 mb-2"><i className="fas fa-bullhorn text-yellow-600"></i><span className="text-xs font-bold text-yellow-800 uppercase">Comunicado</span></div><p className="text-sm text-yellow-900 leading-relaxed">{a.content}</p></div>))}</ScreenPage>}
+                        {view === 'agenda' && <ScreenPage title="Agenda" onClose={()=>setView('home')}>{data.events.map(e=>(<div key={e.id} className="card p-4 mb-3 border-l-4 border-indigo-500 shadow-sm rounded-xl flex flex-col gap-2"><div><span className="bg-indigo-50 text-indigo-700 font-black px-3 py-1 rounded text-sm mb-2 inline-block"><i className="far fa-calendar mr-1"></i> {new Date(e.date).toLocaleDateString()}</span><h3 className="text-lg text-slate-800 font-bold">{e.title}</h3></div>{e.description && <p className="text-sm text-slate-500 bg-slate-50 p-3 rounded-lg border border-slate-100">{e.description}</p>}</div>))}</ScreenPage>}
+                        {view === 'colegas' && <ScreenPage title="Meus Colegas" onClose={()=>setView('home')}><div className="space-y-3">{data.classmates.map(c => (<div key={c.id} className="card flex items-center gap-4 py-3"><img src={c.avatar_url} className="w-12 h-12 rounded-full border shadow-sm object-cover" /><div><p className="font-bold text-sm text-slate-800">{c.full_name}</p><p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">{c.role === 'docente' ? 'Professor(a)' : 'Aluno(a)'}</p></div></div>))}</div></ScreenPage>}
+                        {view === 'perfil' && <ScreenPage title="Meu Perfil" onClose={()=>setView('home')}><div className="text-center pt-6"><img src={data.profile?.avatar_url} className="w-28 h-28 rounded-full mx-auto border-4 border-white shadow-xl mb-4" /><h2 className="text-2xl font-black text-slate-800">{data.profile?.full_name}</h2><p className="text-slate-500">{user.email}</p><button onClick={onLogout} className="mt-8 px-8 py-3 bg-red-50 text-red-500 rounded-full font-bold">Sair da Conta</button></div></ScreenPage>}
+                    </div>
+
+                    {!isFullscreen && (
+                        <nav className="glass-nav">
+                            <div className="nav-indicator" style={{transform: `translateX(${activeTab==='home'?-150: activeTab==='chat'?-50 : activeTab==='notas'?50 : 150}%)`, background: activeTab==='chat' && notifs.chat>0 ? '#ef4444' : '#3b82f6', boxShadow: `0 0 15px ${activeTab==='chat' && notifs.chat>0 ? '#ef4444' : '#3b82f6'}`}}></div>
+                            <div className={`nav-item ${activeTab==='home'?'active':''}`} onClick={()=>handleNav('home')}><i className="fas fa-home"></i></div>
+                            <div className={`nav-item ${activeTab==='chat'?'active':''}`} onClick={()=>handleNav('chat')}><i className="fas fa-comments"></i>{notifs.chat > 0 && <span className="nav-badge-dot"></span>}</div>
+                            <div className={`nav-item ${activeTab==='notas'?'active':''}`} onClick={()=>handleNav('notas')}><i className="fas fa-chart-pie"></i></div>
+                            <div className={`nav-item ${activeTab==='perfil'?'active':''}`} onClick={()=>handleNav('perfil')}><i className="fas fa-user"></i></div>
+                        </nav>
+                    )}
+                </div>
+            );
+        }
+
+        const ScreenPage = ({ title, onClose, children }) => (<div className="screen-page"><div className="screen-header"><div className="flex items-center gap-3"><button onClick={onClose} className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center hover:bg-slate-200 active:scale-90 transition-transform"><i className="fas fa-arrow-left text-lg"></i></button><h2 className="font-bold text-xl tracking-tight">{title}</h2></div></div><div className="flex-1 p-6 overflow-y-auto pb-24">{children}</div></div>);
+
+        const App = () => {
+            const [session, setSession] = useState(null);
+            useEffect(() => { _supabase.auth.getSession().then(({data:{session}})=>setSession(session)); const { data: { subscription } } = _supabase.auth.onAuthStateChange((_e,s)=>setSession(s)); return () => subscription.unsubscribe(); }, []);
+            if(!session) return <ToastProvider><Auth /></ToastProvider>;
+            return <ToastProvider><NotificationProvider user={session.user}><Dashboard user={session.user} onLogout={()=>_supabase.auth.signOut()} /></NotificationProvider></ToastProvider>;
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
